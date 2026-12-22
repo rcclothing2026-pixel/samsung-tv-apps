@@ -1,0 +1,16 @@
+# Signing certificate and TV key: private, never publish
+signing/
+*.p12
+*.a2scert
+adbkey*
+
+# Made by build.py
+unsigned/
+icons/
+
+# Personal additions
+apps.local.json
+
+._*
+.DS_Store
+__pycache__/
