@@ -54,7 +54,7 @@ h1{{font-size:96px;margin:0 0 32px}}p{{font-size:36px;margin:0;opacity:.8}}
 TEXT_TILE = '''<b>{fa}</b><span>{name}</span>'''
 TILE = '''<!doctype html><meta charset="utf-8"><style>html,body{{margin:0;width:512px;height:423px;background:{bg};color:{fg};overflow:hidden}}
 body{{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Geeza Pro",Tahoma,sans-serif}}
-b{{font-size:100px;line-height:1.3;white-space:nowrap}}span{{font:600 44px sans-serif;opacity:.75}}
+b{{font-size:84px;line-height:1.3;white-space:nowrap}}span{{font:600 44px sans-serif;opacity:.75}}
 .cover{{width:512px;height:423px;object-fit:cover}}.contain{{width:432px;height:340px;object-fit:contain}}</style>{body}'''
 
 
