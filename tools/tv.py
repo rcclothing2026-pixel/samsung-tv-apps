@@ -13,6 +13,8 @@ import asyncio, base64, json, os, re, struct, sys
 
 CMD = {k: struct.unpack('<I', k.encode())[0] for k in ('CNXN', 'OPEN', 'OKAY', 'CLSE', 'WRTE')}
 KEYS = {'ok': 13, 'back': 10009, 'up': 38, 'down': 40, 'left': 37, 'right': 39, 'play': 415, 'pause': 19, 'stop': 413}
+NAMES = {'ok': 'Enter', 'back': 'XF86Back', 'up': 'ArrowUp', 'down': 'ArrowDown', 'left': 'ArrowLeft', 'right': 'ArrowRight',
+         'play': 'MediaPlay', 'pause': 'MediaPause', 'stop': 'MediaStop'}
 
 
 class Sdb:
@@ -130,7 +132,7 @@ class Page:
         return await asyncio.wait_for(answer, 12)
 
     async def press(self, key):
-        for kind in ('rawKeyDown', 'keyUp'): await self.call('Input.dispatchKeyEvent', type=kind, windowsVirtualKeyCode=KEYS[key])
+        for kind in ('rawKeyDown', 'keyUp'): await self.call('Input.dispatchKeyEvent', type=kind, windowsVirtualKeyCode=KEYS[key], key=NAMES[key], code=NAMES[key])
 
     async def state(self):
         script = '''JSON.stringify({url:location.href,text:document.body?document.body.innerText.length:0,
@@ -174,7 +176,9 @@ async def main(ip, action, app=None, *rest):
         await asyncio.sleep(12); print(await page.state())
     elif action == 'keys':
         for step in rest:
-            if step in KEYS: await page.press(step); await asyncio.sleep(.3)
+            if step in KEYS:
+                try: await page.press(step); await asyncio.sleep(.3)
+                except asyncio.TimeoutError: return print(f'the app closed after {step}')
             else: await asyncio.sleep(float(step)); print(f'after {step}s', await page.state())
     elif action == 'sites':
         for url in rest:

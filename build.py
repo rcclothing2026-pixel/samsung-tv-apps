@@ -2,13 +2,13 @@
 """Builds one unsigned Samsung TV (Tizen) app per service into unsigned/.
 
   python3 build.py               tiles use each service's own logo, downloaded from its website
-  python3 build.py --text-icons  tiles show the service's name instead
+  python3 build.py --text-icons  tiles show the service's name instead (our own apps keep their drawn tile)
 
 Needs Python 3.8+ and Google Chrome (or Chromium), which draws the tiles. Set CHROME=/path/to/chrome if it isn't found.
 """
 import base64, json, os, pathlib, shutil, subprocess, sys, tempfile, urllib.request, zipfile
 ROOT = pathlib.Path(__file__).resolve().parent
-VERSION = '1.0.2'   # raise this with every change, or the TV may keep the old copy
+VERSION = '1.1.0'   # raise this with every change, or the TV may keep the old copy
 # id (exactly 10 letters/digits, never change it once installed), app name, Persian name, website, start page
 # background and text colour, logo, how the logo sits in the tile (cover = fills it, contain = whole logo with a margin)
 APPS = [
@@ -22,6 +22,11 @@ APPS = [
      'https://www.aparat.com/clover/shorts/icon-512x512.png', 'cover'),
     ('AparatSpt1', 'AparatSport', 'آپارات اسپرت', 'https://www.aparatsport.ir/', '#ffffff', '#231f20',
      'https://www.aparatsport.ir/static/img/logo/logo512.png', 'contain'),
+    ('Footbl3601', 'Football360', 'فوتبال ۳۶۰', 'https://tv.football360.ir/', '#e1e4e9', '#14181f',
+     'https://static.football360.ir/content-2/512.png', 'cover'),
+    ('GapfilmWb1', 'Gapfilm', 'گپ فیلم', 'https://tv.gapfilm.ir/', '#000000', '#ffffff',
+     'https://tv.gapfilm.ir/assets/logo.png', 'contain'),
+    ('HavaAzan01', 'WeatherIran', 'هوا و اوقات شرعی', '', '#1f6fb8', '#ffffff', '', 'cover'),
 ]
 # Your own additions, kept out of git: a JSON list with the same eight values per app.
 LOCAL = ROOT / 'apps.local.json'
@@ -79,8 +84,9 @@ def logo(name, url):
 
 
 def tile(v, fit):
-    png = None if '--text-icons' in sys.argv else logo(v['name'], v['logo'])
-    body = f'<img class="{fit}" src="data:image/png;base64,{png}">' if png else TEXT_TILE.format(**v)
+    drawn = ROOT / 'src' / v['name'].lower() / 'icon.svg'   # an app of our own can bring its own tile
+    png = None if drawn.exists() or '--text-icons' in sys.argv else logo(v['name'], v['logo'])
+    body = drawn.read_text(encoding='utf8') if drawn.exists() else f'<img class="{fit}" src="data:image/png;base64,{png}">' if png else TEXT_TILE.format(**v)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) else tempfile.TemporaryDirectory() as t:
         page, out = pathlib.Path(t, 'i.html'), pathlib.Path(t, 'i.png')
         page.write_text(TILE.format(body=body, **v), encoding='utf8')
@@ -99,7 +105,7 @@ for id_, name, fa, url, bg, fg, logo_url, fit in APPS:
         own = ROOT / 'src' / name.lower()   # a service with its own app here instead of its website
         if own.is_dir():
             for f in sorted(own.iterdir()):
-                if not f.name.startswith('.'): z.write(f, f.name)
+                if not f.name.startswith('.') and f.name != 'icon.svg': z.write(f, f.name)
         else:
             z.writestr('index.html', INDEX.format(**v)); z.writestr('style.css', STYLE.format(**v))
             z.writestr('app.js', f"window.APP = {{ url: '{url}' }};\n"); z.write(ROOT / 'src/launcher.js', 'launcher.js')

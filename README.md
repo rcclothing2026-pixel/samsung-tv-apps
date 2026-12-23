@@ -1,6 +1,6 @@
 # Iranian streaming apps for Samsung TVs
 
-Small apps for Filimo, Filmnet, Namava, Aparat and Aparat Sport, and the exact steps to put them on a Samsung TV from a computer. Our 2021 TV needed no Samsung account.
+Small apps for Filimo, Filmnet, Namava, Gapfilm, Aparat, Aparat Sport, Football 360 and Iranian weather, and the exact steps to put them on a Samsung TV from a computer. Our 2021 TV needed no Samsung account.
 
 | App | What it is | Checked on a real TV |
 | --- | --- | --- |
@@ -8,9 +8,12 @@ Small apps for Filimo, Filmnet, Namava, Aparat and Aparat Sport, and the exact s
 | Filmnet | Opens Filmnet's own TV website | Loads, arrow keys work |
 | Namava | Opens Namava's own TV website | Loads, arrow keys work |
 | Aparat | Opens Aparat's own TV website | Loads, shows its QR sign-in |
+| Gapfilm | Opens Gapfilm's own TV website | Loads; arrows, OK and Back work |
+| Football 360 | Opens Football 360's own TV website | Loads, arrows and Back work, videos play without signing in |
 | Aparat Sport | Its own app: live matches, today's games, replays | Live and replays play in 1080p, no sign-in |
+| Weather Iran | Its own app: weather, six-day forecast and prayer times for 18 Iranian cities | Works, including changing the city |
 
-Tested on one TV: a Samsung Q60A from 2021 (Tizen 6.0). Signing in and playing films in the first four has not been tested here. You need your own account or subscription for them.
+Tested on one TV: a Samsung Q60A from 2021 (Tizen 6.0). Signing in and playing films has not been tested in Filimo, Filmnet, Namava, Aparat and Gapfilm. You need your own account or subscription for them.
 
 This is not made by or connected to any of these services. Their names and logos belong to them; the logos are downloaded from their websites when you build, and are not stored in this repo.
 
@@ -54,7 +57,7 @@ It should say `ready` and `developer mode on`.
 
 ## Step 3: Get the apps
 
-**Ready-made:** download the `.wgt` files from this repo's [Releases](../../releases). Their tiles show the service's name as text.
+**Ready-made:** download the `.wgt` files from this repo's [Releases](../../releases). Their tiles show the service's name as text, except Weather Iran, which has its own picture.
 
 **Or build them yourself,** which gives you tiles with the real logos. You need Python 3.8 or newer and Google Chrome:
 
@@ -81,7 +84,7 @@ It ends with `Installed Filimo on TV_IP`.
 
 The new apps are at the end of the **Apps** screen. To keep one on the home screen, highlight it, hold OK and choose **Add to Home**.
 
-In Aparat Sport the arrows move, OK plays or pauses, left and right skip 30 seconds in replays, and Back returns to the list.
+In Weather Iran, left and right change the city. In Aparat Sport the arrows move, OK plays or pauses, left and right skip 30 seconds in replays, and Back returns to the list.
 
 ## Updating and removing
 
@@ -126,6 +129,8 @@ Many services have a website made for TVs, often at an address like `tv.example.
 - **Test on the TV, not only in a computer's browser.** The TV blocks scripts and styles written inside an HTML page, which a computer's browser allows. That gave us a black screen.
 - **"Running" doesn't mean "working".** The TV reports an app as running even when it shows nothing. `tools/tv.py` reads the page itself.
 - **Old browser engine.** Tizen 6.0 is based on Chrome 76, so code using `?.` or `??` stops the page. That is why Aparat Sport's website stays black on this TV, and why `src/aparatsport` is an app of its own.
+- **Pages that slide sideways.** If anything sticks out on the left of a right-to-left page, this TV can show the whole page shifted. Setting `direction: ltr` on `html` and `body`, and `direction: rtl` on the content inside, stops it.
+- **Key names.** Some websites read a key's name instead of its number, so test with both. `tools/tv.py` sends both.
 - **Live video.** This TV's player could not open Aparat Sport's list of qualities, but plays each quality directly. The app picks the best one and steps down if the connection is slow.
 
 Aparat Sport uses the same public addresses as the service's website. They aren't documented, so the app can stop working if the website changes.
@@ -144,4 +149,5 @@ Apps2Samsung lists both in its catalogue: `./apps2samsung-cli catalog TizenBrew`
 | `build.py` | Builds one app per service |
 | `src/launcher.js` | The start page of the website apps: checks the connection, then opens the site |
 | `src/aparatsport/` | The Aparat Sport app |
+| `src/weatheriran/` | The weather and prayer times app. Data: [Open-Meteo](https://open-meteo.com) (CC BY 4.0) and [AlAdhan](https://aladhan.com) |
 | `tools/tv.py` | Lists the TV's apps, reads errors from your own apps, and presses remote keys for testing |
