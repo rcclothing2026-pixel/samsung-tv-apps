@@ -1,5 +1,7 @@
 # Iranian streaming apps for Samsung TVs
 
+**[راهنمای کامل فارسی](README.fa.md)**
+
 Small apps for Filimo, Filmnet, Namava, Gapfilm, Aparat, Aparat Sport, Football 360 and Iranian weather, and the exact steps to put them on a Samsung TV from a computer. Our 2021 TV needed no Samsung account.
 
 | App | What it is | Checked on a real TV |
@@ -9,7 +11,7 @@ Small apps for Filimo, Filmnet, Namava, Gapfilm, Aparat, Aparat Sport, Football 
 | Namava | Opens Namava's own TV website | Loads, arrow keys work |
 | Aparat | Opens Aparat's own TV website | Loads, shows its QR sign-in |
 | Gapfilm | Opens Gapfilm's own TV website | Loads; arrows, OK and Back work |
-| Football 360 | Opens Football 360's own TV website | Loads, arrows and Back work, videos play without signing in |
+| Football 360 | Opens Football 360's own TV website | Loads, arrows and Back work, a video played without signing in |
 | Aparat Sport | Its own app: live matches, today's games, replays | Live and replays play in 1080p, no sign-in |
 | Weather Iran | Its own app: weather, six-day forecast and prayer times for 18 Iranian cities | Works, including changing the city |
 
@@ -84,7 +86,15 @@ It ends with `Installed Filimo on TV_IP`.
 
 The new apps are at the end of the **Apps** screen. To keep one on the home screen, highlight it, hold OK and choose **Add to Home**.
 
-In Weather Iran, left and right change the city. In Aparat Sport the arrows move, OK plays or pauses, left and right skip 30 seconds in replays, and Back returns to the list.
+In every app the arrows move, OK opens what is highlighted, and Back goes back. If Back doesn't close an app, press Home.
+
+| App | How to use it |
+| --- | --- |
+| Filimo, Filmnet, Namava, Gapfilm | Follow the sign-in on the screen with your own account, then choose a film. Films may need a subscription |
+| Aparat | Scan the QR code with your phone to sign in |
+| Aparat Sport | No sign-in. The rows are: live now, today's games, football videos, other sports. While a video plays, OK pauses, left and right skip 30 seconds in replays, and Back returns to the list |
+| Football 360 | Choose a programme or video and press OK. The one we tried needed no sign-in |
+| Weather Iran | Left and right change the city, OK refreshes. The next prayer time is highlighted, and the app remembers your city |
 
 ## Updating and removing
 
