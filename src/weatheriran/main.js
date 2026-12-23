@@ -6,7 +6,7 @@
     ['یزد', 31.90, 54.36], ['کرمان', 30.28, 57.08], ['همدان', 34.80, 48.52], ['بندرعباس', 27.18, 56.27], ['زاهدان', 29.50, 60.86], ['کیش', 26.56, 54.02]];
   var TIMES = [['Fajr', 'اذان صبح'], ['Sunrise', 'طلوع آفتاب'], ['Dhuhr', 'اذان ظهر'], ['Sunset', 'غروب آفتاب'], ['Maghrib', 'اذان مغرب'], ['Midnight', 'نیمه‌شب شرعی']];
   var $ = function (id) { return document.getElementById(id); };
-  var at = 0, ticket = 0, wait, loadedAt = 0, loadedDay = '', times = null;
+  var at = 0, ticket = 0, wait, loadedAt = 0, loadedDay = '', failed = false, times = null;
 
   // ---- pictures
   var SUN = '<circle cx="50" cy="50" r="19" fill="#f3c44d"/><path d="M50 12v10M50 78v10M12 50h10M78 50h10M23 23l7 7M70 70l7 7M77 23l-7 7M30 70l-7 7" stroke="#f3c44d" stroke-width="6" stroke-linecap="round"/>';
@@ -21,7 +21,7 @@
   };
   function sky(c) {   // WMO weather codes
     if (c === 0) return ['clear', 'صاف']; if (c <= 2) return ['part', 'کمی ابری']; if (c === 3) return ['cloud', 'ابری']; if (c <= 48) return ['fog', 'مه'];
-    if (c <= 57) return ['rain', 'نم‌نم باران']; if (c <= 67) return ['rain', 'باران']; if (c <= 77) return ['snow', 'برف']; if (c <= 82) return ['rain', 'رگبار باران'];
+    if (c === 56 || c === 57 || c === 66 || c === 67) return ['rain', 'باران یخ‌زده']; if (c <= 57) return ['rain', 'نم‌نم باران']; if (c <= 67) return ['rain', 'باران']; if (c <= 77) return ['snow', 'برف']; if (c <= 82) return ['rain', 'رگبار باران'];
     if (c <= 86) return ['snow', 'رگبار برف']; return ['storm', 'رعد و برق'];
   }
   function draw(c) { return '<svg viewBox="0 0 100 100">' + PIC[sky(c)[0]] + '</svg>'; }
@@ -46,16 +46,18 @@
     $('days').innerHTML = d.time.map(function (t, i) {
       var rain = d.precipitation_probability_max[i];
       return '<div>' + (i ? day(new Date(t + 'T00:00:00Z'), { weekday: 'long' }) : 'امروز') + '<i>' + draw(d.weather_code[i]) + '</i>' + deg(d.temperature_2m_max[i]) + ' / ' + deg(d.temperature_2m_min[i])
-        + '<br><small>' + (rain === null ? '' : 'بارش ' + fa(rain) + '٪') + '</small></div>';
+        + '<br><small>' + (rain === null ? '' : 'بارش ' + fa(Math.round(rain)) + '٪') + '</small></div>';
     }).join('');
   }
   function prayer() {
     if (!times) { $('times').textContent = ''; return; }
-    var now = tehran().toISOString().slice(11, 16), found = false;
+    var now = tehran().toISOString().slice(11, 16), time = function (t) { return times[t[0]].slice(0, 5); }, next;
+    var midnight = TIMES.filter(function (t) { return t[0] === 'Midnight'; })[0], late = time(midnight) < '12:00';   // midnight can fall after 00:00
+    if (late && now < time(midnight)) next = midnight;
+    else next = TIMES.filter(function (t) { return time(t) > now; })[0] || (late ? midnight : TIMES[0]);   // after midnight: tomorrow's first
     $('times').innerHTML = TIMES.map(function (t) {
-      var clock = times[t[0]].slice(0, 5), late = t[0] === 'Midnight' && clock < '12:00';   // midnight can fall after 00:00
-      var next = !found && (late || clock > now); if (next) found = true;
-      return '<div' + (next ? ' class="next"' : '') + '>' + t[1] + '<b>' + fa(clock) + '</b></div>';
+      var clock = time(t);
+      return '<div' + (t === next ? ' class="next"' : '') + '>' + t[1] + '<b>' + fa(clock) + '</b></div>';
     }).join('');
   }
   function load() {
@@ -65,10 +67,10 @@
     Promise.all([
       get('https://api.open-meteo.com/v1/forecast?' + place + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m'
         + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTehran&forecast_days=6').then(function (w) { if (mine === ticket) weather(w); }).catch(fail),
-      get('https://api.aladhan.com/v1/timings/' + now.split('-').reverse().join('-') + '?' + place + '&method=7&timezonestring=Asia%2FTehran').then(function (a) { if (mine === ticket) { times = a.data.timings; prayer(); } }).catch(fail)
+      get('https://api.aladhan.com/v1/timings/' + now.split('-').reverse().join('-') + '?' + place + '&method=7&midnightMode=1&timezonestring=Asia%2FTehran').then(function (a) { if (mine === ticket) { times = a.data.timings; prayer(); } }).catch(fail)
     ]).then(function () {
       if (mine !== ticket) return;
-      loadedAt = Date.now(); if (!bad) loadedDay = now;
+      loadedAt = Date.now(); failed = bad > 0; if (!bad) loadedDay = now;
       $('state').textContent = bad ? 'دریافت بخشی از اطلاعات ممکن نشد. برای تلاش دوباره OK را بزنید.' : 'به‌روز شده در ' + fa(tehran().toISOString().slice(11, 16)) + ' · هوا: Open-Meteo · اوقات شرعی: AlAdhan';
     });
   }
@@ -82,7 +84,7 @@
     var t = tehran();   // piece by piece: old TVs put them in the wrong order
     $('date').textContent = day(t, { weekday: 'long' }) + ' ' + day(t, { day: 'numeric' }) + ' ' + day(t, { month: 'long' }) + '، ' + fa(t.toISOString().slice(11, 16));
     if (t.getUTCSeconds() === 0) prayer();
-    if (loadedAt && (Date.now() - loadedAt > 900000 || (loadedDay && loadedDay !== t.toISOString().slice(0, 10) && Date.now() - loadedAt > 60000))) { loadedAt = Date.now(); load(); }
+    if (loadedAt && (Date.now() - loadedAt > 900000 || ((failed || loadedDay !== t.toISOString().slice(0, 10)) && Date.now() - loadedAt > 60000))) { loadedAt = Date.now(); load(); }
   }
 
   document.addEventListener('keydown', function (e) {

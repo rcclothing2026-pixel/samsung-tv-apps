@@ -178,7 +178,7 @@ async def main(ip, action, app=None, *rest):
         for step in rest:
             if step in KEYS:
                 try: await page.press(step); await asyncio.sleep(.3)
-                except asyncio.TimeoutError: return print(f'the app closed after {step}')
+                except asyncio.TimeoutError: print('the app closed' if step == 'back' else f'no answer after {step}, the app may have closed'); break
             else: await asyncio.sleep(float(step)); print(f'after {step}s', await page.state())
     elif action == 'sites':
         for url in rest:
